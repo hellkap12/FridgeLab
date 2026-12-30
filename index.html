@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FridgeLab</title>
+  <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+  <style>
+    :root {
+      --bg: #070d0a;
+      --card: rgba(15, 29, 22, 0.86);
+      --text: #f8fafc;
+      --muted: #9fb3a8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --border: rgba(34, 197, 94, 0.30);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(5, 10, 7, 0.35), rgba(5, 10, 7, 0.55)),
+        url("/1000003528.png") center / cover fixed no-repeat,
+        var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(6, 13, 9, 0.9);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .recept-card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .recept-fej {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(5, 46, 22, 0.9);
+      color: #4ade80;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-warn {
+      background: rgba(66, 32, 6, 0.9);
+      color: #fbbf24;
+    }
+    .badge-no {
+      background: rgba(69, 10, 10, 0.9);
+      color: #f87171;
+    }
+    .eleg-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(6, 13, 9, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    ul, ol { padding-left: 20px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input:checked + span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .error {
+      background: rgba(69, 10, 10, 0.92);
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img class="avatar" src="/logo.jpg" alt="FridgeLab profilkép" />
+      <h1>FridgeLab</h1>
+      <p>Írd be, mi van otthon – kapsz 3 receptet, adagszám-ellenőrzést és pipálható bevásárlólistát.</p>
+    </header>
+
+    <div class="panel">
+      <label for="alapanyagok">Mi van a hűtőben / kamrában?</label>
+      <textarea id="alapanyagok" rows="3" placeholder="Pl.: csirkemell, tejföl, tészta, fokhagyma, sajt, 2 tojás..."></textarea>
+
+      <label for="adagok">Hány főre legyen elég? (opcionális)</label>
+      <input id="adagok" type="text" placeholder="Pl.: 4 főre, 2 főre, maradjon holnapra is" />
+
+      <label for="unnep">Ünnep / alkalom (opcionális)</label>
+      <select id="unnep" onchange="toggleEgyebUnnep()">
+        <option value="">Nem fontos / hétköznapi</option>
+        <option value="Karácsony">Karácsony</option>
+        <option value="Húsvét">Húsvét</option>
+        <option value="Szilveszter / Újév">Szilveszter / Újév</option>
+        <option value="Szülinap / Névnap">Szülinap / Névnap</option>
+        <option value="Vasárnapi ebéd">Vasárnapi ebéd</option>
+        <option value="egyeb">Egyéb (saját beírás)</option>
+      </select>
+      <input id="unnep_egyeb" type="text" placeholder="Írd be az ünnepet vagy alkalmat..." style="display:none;" />
+
+      <label for="megjegyzes">Extra kérés (opcionális)</label>
+      <input id="megjegyzes" type="text" placeholder="Pl.: 25 perc alatt legyen kész, laktózmentes, gyerekek is szeressék" />
+
+      <button id="gomb" onclick="keres()">Recepteket kérek</button>
+    </div>
+
+    <div id="hiba" class="error" style="display:none;"></div>
+    <div id="eredmeny"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "fridgelab_lista_v1";
+
+    function toggleEgyebUnnep() {
+      const sel = document.getElementById("unnep").value;
+      const input = document.getElementById("unnep_egyeb");
+      input.style.display = sel === "egyeb" ? "block" : "none";
+    }
+
+    function getUnnepValue() {
+      const sel = document.getElementById("unnep").value;
+      if (sel === "egyeb") {
+        return document.getElementById("unnep_egyeb").value.trim();
+      }
+      return sel;
+    }
+
+    function loadSavedList() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveList(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function statusClass(status) {
+      if (status === "nem") return "badge badge-no";
+      if (status === "majdnem") return "badge badge-warn";
+      return "badge";
+    }
+
+    function statusText(status) {
+      if (status === "nem") return "Nem elég";
+      if (status === "majdnem") return "Majdnem elég";
+      return "Elég";
+    }
+
+    function renderLista(items) {
+      if (!items || items.length === 0) return "";
+      return `
+        <div class="panel">
+          <h2 style="margin:0 0 8px; font-size:1.2rem;">🛒 Bevásárlólista</h2>
+          ${items.map((item, i) => `
+            <label class="check-item" style="font-weight:400; margin:0;">
+              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItem(${i}, this.checked)" />
+              <span>${item.text}</span>
+            </label>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function toggleItem(index, checked) {
+      const items = loadSavedList();
+      if (items[index]) {
+        items[index].checked = checked;
+        saveList(items);
+      }
+    }
+
+    async function keres() {
+      const alapanyagok = document.getElementById("alapanyagok").value.trim();
+      const adagok = document.getElementById("adagok").value.trim();
+      const unnep = getUnnepValue();
+      const megjegyzes = document.getElementById("megjegyzes").value.trim();
+      const gomb = document.getElementById("gomb");
+      const hiba = document.getElementById("hiba");
+      const eredmeny = document.getElementById("eredmeny");
+
+      hiba.style.display = "none";
+      if (!alapanyagok) {
+        hiba.textContent = "Írj be legalább egy-két alapanyagot!";
+        hiba.style.display = "block";
+        return;
+      }
+
+      gomb.disabled = true;
+      gomb.textContent = "Gondolkodom a recepteken...";
+      eredmeny.innerHTML = "";
+
+      try {
+        const res = await fetch("/api/recept", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ alapanyagok, adagok, unnep, megjegyzes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Hiba történt.");
+
+        let html = "";
+        (data.receptek || []).forEach(r => {
+          html += `
+            <div class="recept-card">
+              <div class="recept-fej">
+                <h2 style="margin:0; font-size:1.25rem;">${r.nev}</h2>
+                <div class="badges">
+                  <span class="badge">🍽️ ${r.hany_fore || "adag nem megadva"}</span>
+                  <span class="${statusClass(r.eleg_e_statusz)}">${statusText(r.eleg_e_statusz)}</span>
+                  <span class="badge">⏱️ ${r.ido}</span>
+                </div>
+              </div>
+              ${r.eleg_e_megjegyzes ? `<div class="eleg-box">${r.eleg_e_megjegyzes}</div>` : ""}
+              <p style="margin:12px 0 4px; color:#9fb3a8; font-weight:600;">Hozzávalók</p>
+              <ul>${(r.hozzavalok || []).map(h => `<li>${h}</li>`).join("")}</ul>
+              <p style="margin:12px 0 4px; color:#9fb3a8; font-weight:600;">Elkészítés</p>
+              <ol>${(r.lepesek || []).map(l => `<li>${l}</li>`).join("")}</ol>
+            </div>
+          `;
+        });
+
+        const listaItems = (data.bevasarlolista || []).map(text => ({ text, checked: false }));
+        saveList(listaItems);
+        html += renderLista(listaItems);
+
+        eredmeny.innerHTML = html;
+      } catch (err) {
+        hiba.textContent = err.message;
+        hiba.style.display = "block";
+      } finally {
+        gomb.disabled = false;
+        gomb.textContent = "Recepteket kérek";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = loadSavedList();
+      if (saved.length > 0) {
+        document.getElementById("eredmeny").innerHTML = renderLista(saved);
+      }
+    });
+  </script>
+</body>
+</html>
